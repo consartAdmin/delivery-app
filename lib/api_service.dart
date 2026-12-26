@@ -197,14 +197,16 @@ class ApiService {
   static dynamic _data(dynamic json) => json is Map ? json['data'] : json;
 
   Future<List<Trip>> listTrips({
-    required DateTime from,
-    required DateTime to,
+    DateTime? from,
+    DateTime? to,
     int? driverId,
+    String? status,
   }) async {
     final json = await _send('GET', _base, query: {
-      'date_from': _date(from),
-      'date_to': _date(to),
+      if (from != null) 'date_from': _date(from),
+      if (to != null) 'date_to': _date(to),
       if (driverId != null) 'driver_id': '$driverId',
+      if (status != null) 'status': status,
       'limit': '200',
     });
     return _rows(_data(json)).map(Trip.fromJson).toList();
