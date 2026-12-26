@@ -4,6 +4,7 @@ import 'access_service.dart';
 import 'api_service.dart';
 import 'home_page.dart';
 import 'login_page.dart';
+import 'scanner_page.dart';
 
 /// Configurar acesso: chave de aplicativo da Consart. Devolve true
 /// (Navigator.pop) se o acesso mudou.
@@ -57,6 +58,16 @@ class _AccessPageState extends State<AccessPage> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _scan() async {
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+          builder: (_) => const ScannerPage(title: 'Ler QR Code da chave')),
+    );
+    if (code == null || !mounted) return;
+    _key.text = code.trim();
+    await _connect();
   }
 
   Future<void> _connect() => _run(() => _access.configure(_key.text),
@@ -118,7 +129,7 @@ class _AccessPageState extends State<AccessPage> {
             Text('Chave do aplicativo', style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-                'Peça a chave à Consart e cole aqui. Depois o login do ERP é pedido.',
+                'Peça a chave à Consart. Cole aqui ou leia o QR Code. Depois o login do ERP é pedido.',
                 style: theme.textTheme.bodySmall),
             const SizedBox(height: 12),
             TextField(
@@ -133,17 +144,27 @@ class _AccessPageState extends State<AccessPage> {
               onSubmitted: (_) => _connect(),
             ),
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _loading ? null : _connect,
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48)),
-              child: _loading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2.5))
-                  : const Text('Conectar'),
-            ),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _loading ? null : _scan,
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: const Text('Ler QR Code'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _loading ? null : _connect,
+                  child: _loading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2.5))
+                      : const Text('Conectar'),
+                ),
+              ),
+            ]),
             if (_error != null) ...[
               const SizedBox(height: 12),
               Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
