@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'access_service.dart';
 import 'api_service.dart';
 import 'models.dart';
 import 'new_trip_page.dart';
@@ -127,7 +128,7 @@ class _TripPageState extends State<TripPage> {
       appBar: AppBar(
         title: Text(t.title),
         actions: [
-          if (t.editable)
+          if (t.editable && AccessService.instance.allows('montar_rota'))
             IconButton(
               tooltip: 'Adicionar paradas',
               onPressed: _busy ? null : _addStops,
