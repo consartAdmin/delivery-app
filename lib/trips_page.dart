@@ -24,6 +24,10 @@ class _TripsPageState extends State<TripsPage> {
   String? _error;
   List<Trip> _trips = [];
 
+  /// Dia vazio: rotas de 30 dias antes a 30 dias depois, para o usuário
+  /// achar uma rota criada em outro dia.
+  List<Trip> _nearby = [];
+
   @override
   void initState() {
     super.initState();
@@ -49,7 +53,23 @@ class _TripsPageState extends State<TripsPage> {
         driverId: _onlyMine ? _myDriverId : null,
       );
       trips.sort((a, b) => _rank(a.status).compareTo(_rank(b.status)));
-      setState(() => _trips = trips);
+      var nearby = <Trip>[];
+      if (trips.isEmpty) {
+        nearby = await _api.listTrips(
+          from: _day.subtract(const Duration(days: 30)),
+          to: _day.add(const Duration(days: 30)),
+          driverId: _onlyMine ? _myDriverId : null,
+        );
+        nearby.sort((a, b) => (a.date ?? _day)
+            .difference(_day)
+            .abs()
+            .compareTo((b.date ?? _day).difference(_day).abs()));
+        if (nearby.length > 10) nearby = nearby.sublist(0, 10);
+      }
+      setState(() {
+        _trips = trips;
+        _nearby = nearby;
+      });
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -91,6 +111,64 @@ class _TripsPageState extends State<TripsPage> {
       _day = trip.date ?? _day;
       await _open(trip);
     }
+  }
+
+  /// Dia sem rotas: explica por quê e mostra as rotas de outros dias.
+  Widget _empty(ColorScheme scheme) {
+    final muted = TextStyle(color: scheme.onSurfaceVariant);
+    final filtered = _onlyMine && _myDriverId != null;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 96),
+      children: [
+        Icon(Icons.route, size: 48, color: scheme.outline),
+        const SizedBox(height: 8),
+        Text('Nenhuma rota em ${fmtDate(_day)}.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Text(
+          filtered
+              ? 'Mostrando só as rotas em que você é o motorista. '
+                  'Desmarque "Só minhas rotas" para ver as rotas de todos.'
+              : _myDriverId == null
+                  ? 'Seu usuário não está ligado a um motorista no ERP, então '
+                      'aparecem as rotas de todos os motoristas.'
+                  : 'Use as setas ou o calendário para ver outro dia.',
+          textAlign: TextAlign.center,
+          style: muted,
+        ),
+        if (_nearby.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Text('Rotas em outros dias', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 4),
+          for (final t in _nearby)
+            Card(
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              child: ListTile(
+                leading: StatusChip(t.status),
+                title: Text(t.title),
+                subtitle: Text([
+                  if (t.date != null) fmtDate(t.date!),
+                  if (t.driverName != null) 'Motorista: ${t.driverName}',
+                ].join(' · ')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  if (t.date != null) {
+                    _day = DateUtils.dateOnly(t.date!);
+                    _load();
+                  } else {
+                    _open(t);
+                  }
+                },
+              ),
+            ),
+        ] else ...[
+          const SizedBox(height: 16),
+          Text('Também não há rotas 30 dias antes ou depois.',
+              textAlign: TextAlign.center, style: muted),
+        ],
+      ],
+    );
   }
 
   @override
@@ -135,7 +213,7 @@ class _TripsPageState extends State<TripsPage> {
                   : RefreshIndicator(
                       onRefresh: _load,
                       child: _trips.isEmpty
-                          ? const EmptyView(Icons.route, 'Nenhuma rota neste dia.')
+                          ? _empty(scheme)
                           : ListView.builder(
                               padding: const EdgeInsets.only(bottom: 96),
                               itemCount: _trips.length,
