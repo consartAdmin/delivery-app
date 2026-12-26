@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'access_service.dart';
 import 'api_service.dart';
 import 'models.dart';
 import 'new_trip_page.dart';
@@ -148,12 +149,14 @@ class _TripsPageState extends State<TripsPage> {
                     ),
         ),
       ]),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'newTrip',
-        onPressed: _newTrip,
-        icon: const Icon(Icons.add),
-        label: const Text('Nova rota'),
-      ),
+      floatingActionButton: AccessService.instance.allows('montar_rota')
+          ? FloatingActionButton.extended(
+              heroTag: 'newTrip',
+              onPressed: _newTrip,
+              icon: const Icon(Icons.add),
+              label: const Text('Nova rota'),
+            )
+          : null,
     );
   }
 }
