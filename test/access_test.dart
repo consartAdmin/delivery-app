@@ -43,6 +43,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AccessPage), findsOneWidget);
     expect(find.text('Conectar'), findsOneWidget);
+    expect(find.text('Ler QR Code'), findsOneWidget);
   });
 
   test('entregas releases: routes and route building separately', () async {

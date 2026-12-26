@@ -10,7 +10,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>A câmera é usada para fotografar o canhoto e a mercadoria entregue.</string>
+	<string>A câmera é usada para ler o QR Code da chave de acesso e para fotografar o canhoto e a mercadoria entregue.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Permite anexar uma foto do canhoto já salva no aparelho.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

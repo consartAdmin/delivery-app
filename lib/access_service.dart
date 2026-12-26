@@ -99,7 +99,7 @@ class AccessService extends ChangeNotifier {
     http.Response res;
     try {
       res = await http.post(Uri.parse('$consartApi/v1/apps/activate'),
-          headers: {'x-app-key': k, 'Accept': 'application/json'}).timeout(
+          headers: {'x-app-key': k, 'x-app-id': appId, 'Accept': 'application/json'}).timeout(
           const Duration(seconds: 15));
     } on TimeoutException {
       throw ApiException('A Consart não respondeu. Verifique a conexão.');

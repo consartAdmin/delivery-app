@@ -62,7 +62,8 @@ class _HomeState extends State<_Home> {
   Widget build(BuildContext context) {
     final access = AccessService.instance;
     final tabs = <_Tab>[
-      if (access.allows('rotas'))
+      // Quem monta rotas também precisa ver as rotas para abrir e seguir.
+      if (access.allows('rotas') || access.allows('montar_rota'))
         const _Tab(
             'Entregas',
             TripsPage(),
@@ -97,7 +98,10 @@ class _HomeState extends State<_Home> {
             itemBuilder: (_) => [
               PopupMenuItem(
                 enabled: false,
-                child: Text(ApiService.instance.userName ?? ''),
+                child: Text([
+                  ApiService.instance.userName ?? '',
+                  if (access.companyName?.isNotEmpty == true) access.companyName!,
+                ].join(' · ')),
               ),
               const PopupMenuItem(
                   value: 'access', child: Text('Configurar acesso')),
